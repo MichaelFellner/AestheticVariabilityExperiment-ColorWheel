@@ -5,6 +5,7 @@ import io
 import random
 import uuid
 from pathlib import Path
+import textwrap
 
 import cv2
 import numpy as np
@@ -727,13 +728,6 @@ def render_grid(
     image_bytes_list: list[bytes],
     labels: list[str],
 ) -> None:
-    """
-    Custom HTML grid.
-
-    height: 22vh means three image rows occupy roughly
-    66% of the viewport height, allowing all nine images
-    to remain visible together on a typical laptop.
-    """
 
     cards = []
 
@@ -741,72 +735,61 @@ def render_grid(
         image_bytes_list,
         labels,
     ):
-
         cards.append(
             f"""
             <div class="img-card">
-
                 <img
                     src="{data_uri(data)}"
                     alt="{html.escape(label)}"
                 >
-
                 <div class="img-label">
                     {html.escape(label)}
                 </div>
-
             </div>
             """
         )
 
+    grid_html = f"""
+    <style>
+    .splotch-grid {{
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+    }}
+
+    .img-card {{
+        min-width: 0;
+        text-align: center;
+    }}
+
+    .img-card img {{
+        width: 100%;
+        height: 22vh;
+        min-height: 120px;
+        object-fit: contain;
+        display: block;
+    }}
+
+    .img-label {{
+        font-size: 0.78rem;
+        line-height: 1.1;
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }}
+    </style>
+
+    <div class="splotch-grid">
+        {''.join(cards)}
+    </div>
+    """
+
     st.markdown(
-        f"""
-        <style>
-
-            .splotch-grid {{
-                display: grid;
-                grid-template-columns:
-                    repeat(3, minmax(0, 1fr));
-
-                gap: 8px;
-                width: 100%;
-            }}
-
-            .img-card {{
-                min-width: 0;
-                text-align: center;
-            }}
-
-            .img-card img {{
-                width: 100%;
-                height: 22vh;
-                min-height: 120px;
-
-                object-fit: contain;
-
-                display: block;
-            }}
-
-            .img-label {{
-                font-size: 0.78rem;
-                line-height: 1.1;
-
-                margin-top: 2px;
-
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }}
-
-        </style>
-
-        <div class="splotch-grid">
-            {''.join(cards)}
-        </div>
-        """,
+        textwrap.dedent(grid_html),
         unsafe_allow_html=True,
     )
-
 
 # ============================================================
 # SESSION STATE
