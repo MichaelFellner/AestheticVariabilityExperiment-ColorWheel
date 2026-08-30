@@ -729,68 +729,22 @@ def render_grid(
     labels: list[str],
 ) -> None:
 
-    cards = []
+    # Display images as 3 rows x 3 columns
+    for row in range(3):
 
-    for data, label in zip(
-        image_bytes_list,
-        labels,
-    ):
-        cards.append(
-            f"""
-            <div class="img-card">
-                <img
-                    src="{data_uri(data)}"
-                    alt="{html.escape(label)}"
-                >
-                <div class="img-label">
-                    {html.escape(label)}
-                </div>
-            </div>
-            """
-        )
+        cols = st.columns(3)
 
-    grid_html = f"""
-    <style>
-    .splotch-grid {{
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-        width: 100%;
-    }}
+        for col_num in range(3):
 
-    .img-card {{
-        min-width: 0;
-        text-align: center;
-    }}
+            i = row * 3 + col_num
 
-    .img-card img {{
-        width: 100%;
-        height: 22vh;
-        min-height: 120px;
-        object-fit: contain;
-        display: block;
-    }}
+            with cols[col_num]:
 
-    .img-label {{
-        font-size: 0.78rem;
-        line-height: 1.1;
-        margin-top: 2px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }}
-    </style>
-
-    <div class="splotch-grid">
-        {''.join(cards)}
-    </div>
-    """
-
-    st.markdown(
-        textwrap.dedent(grid_html),
-        unsafe_allow_html=True,
-    )
-
+                st.image(
+                    image_bytes_list[i],
+                    caption=labels[i],
+                    use_container_width=True,
+                )
 # ============================================================
 # SESSION STATE
 # ============================================================
